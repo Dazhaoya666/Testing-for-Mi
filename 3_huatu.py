@@ -9,10 +9,10 @@ OUTPUT_FILE = "40x40网格结果.xlsx"
 RAW_SHEET = "移动窗口采样结果"
 GRID_SHEET = "40x40网格数据"
 PIC_NAME = "40x40声压热力图.png"
-PER_LINE_SEG = 4    # 每行4段：1-1,1-11,1-21,1-31
+PER_LINE_SEG = 2    # 每行4段：1-1,1-11,1-21,1-31
 SEG_POINT = 10      # 每段10个采样值，4*10=40
 TOTAL_LINE = 40
-TOTAL_COL = 40
+TOTAL_COL = 20
 
 def load_raw_sample():
     if not os.path.exists(INPUT_FILE):
@@ -92,18 +92,48 @@ def save_grid_excel(raw_df, grid_df):
 def draw_heatmap(grid_df):
     plt.rcParams["font.family"] = ["SimHei", "Microsoft YaHei", "DejaVu Sans"]
     plt.rcParams["axes.unicode_minus"] = False
-    fig, ax = plt.subplots(figsize=(16, 10), dpi=120)
+    
+    # 计算图形比例，使每个格子为正方形
+    n_rows = TOTAL_LINE
+    n_cols = TOTAL_COL
+    
+    # 根据行列数自动计算图形大小
+    # 基础尺寸：每个格子0.6英寸，同时保证最小尺寸
+    base_size = 0.6
+    fig_width = n_cols * base_size + 2  # 加2英寸用于colorbar和边距
+    fig_height = n_rows * base_size + 1  # 加1英寸用于标题和边距
+    
+    # 限制最大尺寸，避免图形过大
+    max_size = 30
+    if fig_width > max_size:
+        fig_width = max_size
+    if fig_height > max_size:
+        fig_height = max_size
+    
+    fig, ax = plt.subplots(figsize=(fig_width, fig_height), dpi=120)
+    
     mat = grid_df.values
-    im = ax.imshow(mat, cmap="viridis", aspect="auto")
+    
+    # ✅ 已更换为 plasma 色系
+    im = ax.imshow(mat, cmap="plasma", aspect="equal")
+    
+    # 添加colorbar
     cb = fig.colorbar(im, ax=ax)
     cb.set_label("声压幅值", fontsize=11)
+    
     ax.set_title("40×40扫描面声压热力分布图", fontsize=15, pad=18)
     ax.set_xlabel("扫描列", fontsize=12)
     ax.set_ylabel("扫描行", fontsize=12)
-    ax.set_xticks(range(TOTAL_COL))
+    
+    # 设置刻度
+    ax.set_xticks(range(n_cols))
     ax.set_xticklabels(grid_df.columns, rotation=45, ha="right", fontsize=9)
-    ax.set_yticks(range(TOTAL_LINE))
+    ax.set_yticks(range(n_rows))
     ax.set_yticklabels(grid_df.index, fontsize=9)
+    
+    # 设置坐标轴等比例
+    ax.set_aspect('equal')
+    
     plt.tight_layout()
     plt.savefig(PIC_NAME, dpi=300, bbox_inches="tight")
     print(f"热力图图片保存成功：{os.path.abspath(PIC_NAME)}")

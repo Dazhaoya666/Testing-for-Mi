@@ -3,7 +3,7 @@ import pandas as pd
 from openpyxl import load_workbook, Workbook
 
 # 全局配置参数
-POINTS_PER_LINE = 40       # 单行横向最大采集点数
+POINTS_PER_LINE = 20       # 单行横向最大采集点数
 POINTS_PER_TRIG = 10       # 每间隔多少点触发一次信号
 TRIG_PER_LINE = POINTS_PER_LINE // POINTS_PER_TRIG + 1  # 每行触发次数
 SOURCE_FILE = "处理前.xlsx"
